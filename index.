@@ -1,0 +1,141 @@
+import { useState } from "react";
+import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+
+const questions = [
+  {
+    q: "데이트를 계획할 때 나는?",
+    options: [
+      { text: "완벽하게 계획한다", type: "planner" },
+      { text: "즉흥적으로 움직인다", type: "free" },
+    ],
+  },
+  {
+    q: "연락 스타일은?",
+    options: [
+      { text: "자주 연락해야 안심", type: "affection" },
+      { text: "필요할 때만", type: "independent" },
+    ],
+  },
+  {
+    q: "갈등이 생기면?",
+    options: [
+      { text: "바로 풀고 싶다", type: "direct" },
+      { text: "시간을 갖는다", type: "calm" },
+    ],
+  },
+  {
+    q: "이상적인 데이트는?",
+    options: [
+      { text: "로맨틱한 분위기", type: "romantic" },
+      { text: "편안한 일상", type: "easy" },
+    ],
+  },
+  {
+    q: "연애에서 가장 중요한 건?",
+    options: [
+      { text: "안정감", type: "stable" },
+      { text: "설렘", type: "exciting" },
+    ],
+  },
+];
+
+const resultsMap = {
+  planner: "계획형 연애 스타일 💡",
+  free: "자유로운 연애 스타일 🌿",
+  affection: "애정 표현형 ❤️",
+  independent: "독립적인 연애 스타일 🧊",
+  direct: "직진형 🔥",
+  calm: "신중형 🌙",
+  romantic: "로맨틱형 💕",
+  easy: "편안함 추구형 ☕",
+  stable: "안정 추구형 🏡",
+  exciting: "자극 추구형 🎢",
+};
+
+export default function LoveQuizApp() {
+  const [step, setStep] = useState(0);
+  const [answers, setAnswers] = useState([]);
+  const [result, setResult] = useState(null);
+
+  const handleAnswer = (type) => {
+    const newAnswers = [...answers, type];
+    setAnswers(newAnswers);
+
+    if (step + 1 < questions.length) {
+      setStep(step + 1);
+    } else {
+      calculateResult(newAnswers);
+    }
+  };
+
+  const calculateResult = (answers) => {
+    const count = {};
+    answers.forEach((a) => {
+      count[a] = (count[a] || 0) + 1;
+    });
+
+    const topType = Object.keys(count).reduce((a, b) =>
+      count[a] > count[b] ? a : b
+    );
+
+    setResult(topType);
+  };
+
+  const restart = () => {
+    setStep(0);
+    setAnswers([]);
+    setResult(null);
+  };
+
+  const matchSuggestion = {
+    planner: "자유로운 스타일",
+    free: "계획형 스타일",
+    affection: "독립적인 스타일",
+    independent: "애정 표현형",
+    direct: "신중형",
+    calm: "직진형",
+    romantic: "편안함 추구형",
+    easy: "로맨틱형",
+    stable: "자극 추구형",
+    exciting: "안정 추구형",
+  };
+
+  return (
+    <div className="flex items-center justify-center min-h-screen bg-pink-50 p-4">
+      <Card className="w-full max-w-md shadow-xl rounded-2xl">
+        <CardContent className="p-6 text-center">
+          {!result ? (
+            <>
+              <h2 className="text-xl font-bold mb-4">
+                {questions[step].q}
+              </h2>
+              <div className="space-y-3">
+                {questions[step].options.map((opt, idx) => (
+                  <Button
+                    key={idx}
+                    className="w-full"
+                    onClick={() => handleAnswer(opt.type)}
+                  >
+                    {opt.text}
+                  </Button>
+                ))}
+              </div>
+            </>
+          ) : (
+            <>
+              <h2 className="text-2xl font-bold mb-4">결과 🎉</h2>
+              <p className="mb-2">{resultsMap[result]}</p>
+              <p className="text-sm text-gray-600">
+                당신과 잘 맞는 스타일: {matchSuggestion[result]}
+              </p>
+              <Button className="mt-4" onClick={restart}>
+                다시 하기
+              </Button>
+            </>
+          )}
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
